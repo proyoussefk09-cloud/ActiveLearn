@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "مُغلق المحاضرات - التركيز النشط",
+  "version": "2.4",
+  "description": "يوقف المحاضرة دورياً لكتابة جملة تلخيص وتخزينها للمراجعة المتباعدة",
+  "icons": {
+    "128": "icon.png"
+  },
+  "permissions": ["storage", "alarms", "notifications", "tabs", "scripting"],
+  "host_permissions": ["<all_urls>"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": "icon.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "all_frames": true
+    }
+  ]
+}

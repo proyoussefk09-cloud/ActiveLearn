@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, sans-serif; }
+    body { width: 350px; margin: 0; padding: 16px; background: #0f172a; color: #f8fafc; }
+    .brand-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid #1e293b; padding-bottom: 10px; }
+    .brand-info { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 34px; height: 34px; }
+    .brand-title { font-size: 15px; font-weight: 800; margin: 0; }
+    .brand-sub { font-size: 11px; color: #94a3b8; margin: 0; }
+    .btn-dash { width: 100%; padding: 10px; background: #1e293b; color: #2dd4bf; border: 1px solid #14b8a6; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; margin-bottom: 12px; }
+    .btn-dash:hover { background: rgba(20, 184, 166, 0.15); }
+    
+    .timer-card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 12px; text-align: center; margin-bottom: 12px; }
+    .timer-status { font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 4px; }
+    .timer-display { font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums; color: #2dd4bf; letter-spacing: 2px; margin: 4px 0; }
+    .timer-paused { color: #fbbf24 !important; }
+
+    .saved-box { background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.4); border-radius: 8px; padding: 8px; margin-bottom: 10px; }
+    .saved-box label { color: #fbbf24; margin: 0 0 4px 0; font-size: 11px; }
+
+    label { display: block; font-size: 12px; font-weight: 600; margin: 8px 0 4px; color: #cbd5e1; }
+    select, input { width: 100%; padding: 8px 10px; border: 1px solid #334155; border-radius: 8px; font-size: 13px; background: #1e293b; color: #f8fafc; outline: none; }
+    select:disabled, input:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .btn-row { display: flex; gap: 6px; margin-top: 12px; }
+    .btn { flex: 1; padding: 9px 6px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .btn-start { background: #14b8a6; color: #042f2e; width: 100%; margin-top: 12px; font-size: 13px; padding: 11px; }
+    .btn-pause { background: #334155; color: #f8fafc; }
+    .btn-resume { background: #14b8a6; color: #042f2e; }
+    .btn-suspend { background: #f59e0b; color: #0f172a; }
+    .btn-stop { background: #f43f5e; color: #fff; }
+    .btn-test { width: 100%; background: #1e293b; color: #cbd5e1; border: 1px solid #334155; font-size: 12px; margin-top: 8px; padding: 9px; }
+    
+    .mini-stats { display: flex; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid #1e293b; text-align: center; }
+    .stat-box { flex: 1; background: #1e293b; padding: 7px; border-radius: 8px; font-size: 11px; color: #94a3b8; }
+    .stat-box b { display: block; font-size: 15px; color: #f8fafc; margin-bottom: 2px; }
+  </style>
+</head>
+<body>
+  <div class="brand-header">
+    <div class="brand-info">
+      <svg class="brand-icon" viewBox="0 0 128 128" xmlns="http://w3.org">
+        <rect width="128" height="128" rx="28" fill="#1e293b" stroke="#334155" stroke-width="4"/>
+        <path d="M42 48 A22 22 0 0 1 86 48" fill="none" stroke="#14b8a6" stroke-width="11" stroke-linecap="round"/>
+        <polygon points="46,54 92,80 46,106" fill="#2dd4bf"/>
+        <circle cx="88" cy="48" r="9" fill="#f59e0b"/>
+      </svg>
+      <div>
+        <h1 class="brand-title">مُغلق المحاضرات</h1>
+        <p class="brand-sub">التحكم السريع</p>
+      </div>
+    </div>
+  </div>
+
+  <button id="open-dashboard-btn" class="btn-dash">🖥️ فتح لوحة التحكم الكاملة</button>
+
+  <div class="timer-card">
+    <div id="status-text" class="timer-status">⚪ الجلسة متوقفة حالياً</div>
+    <div id="countdown-display" class="timer-display" style="display: none;">00:00</div>
+  </div>
+
+  <!-- قائمة المحاضرات المعلقة للاستكمال -->
+  <div id="saved-lectures-box" class="saved-box" style="display: none;">
+    <label>📂 استكمال محاضرة غير مكتملة:</label>
+    <select id="saved-lectures-select"></select>
+  </div>
+
+  <label>المادة:</label>
+  <select id="subject-select">
+    <option value="الفيزياء">الفيزياء</option>
+    <option value="الكيمياء">الكيمياء</option>
+    <option value="الرياضيات">الرياضيات</option>
+    <option value="الأحياء">الأحياء</option>
+    <option value="اللغة العربية">اللغة العربية</option>
+    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+    <option value="أخرى">أخرى</option>
+  </select>
+
+  <label>اسم المحاضرة:</label>
+  <input type="text" id="lecture-input" placeholder="مثال: المحاضرة 3 - قوانين كيرشوف">
+
+  <label>مدة التنبيه (بالدقائق):</label>
+  <input type="number" id="interval-input" min="1" max="180" value="20">
+
+  <button id="start-btn" class="btn btn-start">▶️ بدء جلسة التركيز</button>
+
+  <div id="active-controls" class="btn-row" style="display: none;">
+    <button id="pause-resume-btn" class="btn btn-pause">⏸️ راحة</button>
+    <button id="suspend-btn" class="btn btn-suspend" title="احفظ المحاضرة لتكملها في يوم آخر">💾 حفظ للاحق</button>
+    <button id="stop-btn" class="btn btn-stop" title="أنهيت المحاضرة بالكامل">✅ إنهاء</button>
+  </div>
+
+  <button id="test-now-btn" class="btn btn-test">تجربة نافذة الملخص الآن</button>
+
+  <div class="mini-stats">
+    <div class="stat-box"><b id="due-count">0</b>للمراجعة</div>
+    <div class="stat-box"><b id="mistakes-count">0</b>أخطاء مسجلة</div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

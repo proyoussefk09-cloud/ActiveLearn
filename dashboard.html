@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة التحكم — مُغلق المحاضرات</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f8fafc; display: flex; min-height: 100vh; }
+    .sidebar { width: 250px; background: #1e293b; border-left: 1px solid #334155; padding: 24px 16px; display: flex; flex-direction: column; position: fixed; height: 100vh; right: 0; top: 0; }
+    .brand { display: flex; align-items: center; gap: 12px; padding-bottom: 20px; border-bottom: 1px solid #334155; margin-bottom: 20px; }
+    .brand svg { width: 38px; height: 38px; }
+    .brand h2 { margin: 0; font-size: 16px; color: #f8fafc; }
+    .brand span { font-size: 11px; color: #2dd4bf; }
+    .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 10px; border: none; background: transparent; color: #94a3b8; font-size: 14px; font-weight: 700; cursor: pointer; margin-bottom: 6px; text-align: right; transition: 0.2s; }
+    .nav-item:hover { background: rgba(255,255,255,0.05); color: #f8fafc; }
+    .nav-item.active { background: #14b8a6; color: #042f2e; }
+    .nav-badge { background: rgba(0,0,0,0.25); padding: 2px 8px; border-radius: 12px; font-size: 11px; }
+    .main { margin-right: 250px; flex: 1; padding: 32px 40px; max-width: 1100px; }
+    .page { display: none; }
+    .page.active { display: block; }
+    .page-title { font-size: 24px; margin: 0 0 6px 0; color: #f8fafc; }
+    .page-desc { font-size: 14px; color: #94a3b8; margin: 0 0 24px 0; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 28px; }
+    .stat-card { background: #1e293b; border: 1px solid #334155; padding: 20px; border-radius: 12px; }
+    .stat-card span { font-size: 13px; color: #94a3b8; }
+    .stat-card h3 { font-size: 32px; margin: 8px 0 0 0; color: #2dd4bf; }
+    .toolbar { display: flex; gap: 12px; flex-wrap: wrap; background: #1e293b; padding: 14px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 20px; align-items: center; }
+    select, input, textarea { padding: 10px 12px; border: 1px solid #334155; border-radius: 8px; background: #0f172a; color: #f8fafc; font-size: 13px; outline: none; }
+    select:focus, input:focus, textarea:focus { border-color: #14b8a6; }
+    .btn { padding: 10px 18px; border: none; border-radius: 8px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-primary { background: #14b8a6; color: #042f2e; }
+    .btn-amber { background: #f59e0b; color: #0f172a; }
+    .btn-danger { background: #e11d48; color: #fff; }
+    .btn-dark { background: #334155; color: #f8fafc; }
+    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+    .note-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .note-text { font-size: 14px; line-height: 1.6; margin: 12px 0; color: #f1f5f9; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; background: #1e293b; padding: 22px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 24px; }
+    .drop-zone { border: 2px dashed #475569; border-radius: 10px; padding: 20px; text-align: center; cursor: pointer; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 240px; }
+    .drop-zone img { max-width: 100%; max-height: 250px; border-radius: 8px; }
+    .mistake-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; display: grid; grid-template-columns: 280px 1fr; gap: 18px; }
+    .mistake-card img { width: 100%; border-radius: 8px; border: 1px solid #334155; }
+    .ans-box { padding: 8px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 8px; }
+    .ans-wrong { background: rgba(244, 63, 94, 0.15); color: #fda4af; border-right: 3px solid #f43f5e; }
+    .ans-right { background: rgba(20, 184, 166, 0.15); color: #5eead4; border-right: 3px solid #14b8a6; }
+    .ans-exp { background: #0f172a; color: #cbd5e1; border-right: 3px solid #f59e0b; line-height: 1.6; }
+    .exam-box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 28px; text-align: center; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 128 128" xmlns="http://w3.org">
+        <rect width="128" height="128" rx="28" fill="#0f172a" stroke="#334155" stroke-width="4"/>
+        <path d="M42 48 A22 22 0 0 1 86 48" fill="none" stroke="#14b8a6" stroke-width="11" stroke-linecap="round"/>
+        <polygon points="46,54 92,80 46,106" fill="#2dd4bf"/>
+        <circle cx="88" cy="48" r="9" fill="#f59e0b"/>
+      </svg>
+      <div>
+        <h2>مُغلق المحاضرات</h2>
+        <span>منصة الطالب الذكية</span>
+      </div>
+    </div>
+
+    <button class="nav-item active" data-page="page-overview"><span>📊 نظرة عامة</span></button>
+    <button class="nav-item" data-page="page-review"><span>🧠 المراجعة المتباعدة</span><span class="nav-badge" id="side-due-badge">0</span></button>
+    <button class="nav-item" data-page="page-mistakes"><span>🎯 بنك الأخطاء والامتحان</span><span class="nav-badge" id="side-mis-badge">0</span></button>
+    <button class="nav-item" data-page="page-export"><span>📥 التصدير والنسخ الاحتياطي</span></button>
+  </aside>
+
+  <main class="main">
+    <section id="page-overview" class="page active">
+      <h1 class="page-title">أهلاً بك في لوحة التحكم</h1>
+      <p class="page-desc">متابعة شاملة لملخصات محاضراتك، المراجعات المستحقة، وبنك أخطائك.</p>
+
+      <div class="stats-grid">
+        <div class="stat-card"><span>إجمالي جمل التلخيص</span><h3 id="stat-total-notes">0</h3></div>
+        <div class="stat-card"><span>جمل مستحقة للمراجعة اليوم</span><h3 id="stat-due-notes" style="color: #f59e0b;">0</h3></div>
+        <div class="stat-card"><span>أسئلة في بنك الأخطاء</span><h3 id="stat-total-mistakes" style="color: #fb7185;">0</h3></div>
+      </div>
+
+      <div class="toolbar" style="justify-content: space-between;">
+        <div>
+          <b>جاهز للمراجعة أو التدريب؟</b>
+          <div style="font-size: 12px; color: #94a3b8; margin-top: 4px;">ابدأ بمراجعة جملك المستحقة أو اختبر نفسك في أخطاء الامتحانات السابقة.</div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-primary" id="quick-go-review">ابدأ المراجعة الآن</button>
+          <button class="btn btn-amber" id="quick-go-exam">🔥 امتحان الأخطاء</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-review" class="page">
+      <h1 class="page-title">🧠 المراجعة المتباعدة</h1>
+      <p class="page-desc">راجع جمل التلخيص التي كتبتها أثناء المحاضرات وصنّفها حسب تذكرك لها.</p>
+
+      <div class="toolbar">
+        <select id="rev-status-filter">
+          <option value="unreviewed">⏰ غير متراجعة (مستحقة الآن)</option>
+          <option value="reviewed">✅ متراجعة</option>
+          <option value="ALL">الكل</option>
+        </select>
+        <select id="rev-subject-filter">
+          <option value="ALL">جميع المواد</option>
+          <option value="الفيزياء">الفيزياء</option>
+          <option value="الكيمياء">الكيمياء</option>
+          <option value="الرياضيات">الرياضيات</option>
+          <option value="الأحياء">الأحياء</option>
+          <option value="اللغة العربية">اللغة العربية</option>
+          <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <select id="rev-lecture-filter">
+          <option value="ALL">جميع المحاضرات</option>
+        </select>
+      </div>
+
+      <div id="notes-container" class="notes-grid"></div>
+    </section>
+    <section id="page-mistakes" class="page">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+          <h1 class="page-title">🎯 بنك أخطاء الامتحانات</h1>
+          <p class="page-desc" style="margin: 0;">أضف صور الأسئلة التي أخطأت فيها واختبر نفسك بها.</p>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-primary" id="subtab-add-btn">➕ إضافة خطأ</button>
+          <button class="btn btn-dark" id="subtab-list-btn">📚 تصفح الأخطاء</button>
+          <button class="btn btn-amber" id="subtab-exam-btn">🔥 ابدأ امتحان الأخطاء</button>
+        </div>
+      </div>
+
+      <div id="m-view-add" class="form-grid">
+        <div>
+          <div class="drop-zone" id="drop-zone">
+            <div id="drop-placeholder">
+              <div style="font-size: 32px; margin-bottom: 8px;">🖼️</div>
+              <div>اضغط لرفع صورة السؤال أو اضغط <b>Ctrl + V</b> للصق لقطة الشاشة</div>
+            </div>
+            <img id="preview-img" style="display: none;">
+            <input type="file" id="file-input" accept="image/*" style="display: none;">
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <select id="m-subject">
+            <option value="الفيزياء">الفيزياء</option>
+            <option value="الكيمياء">الكيمياء</option>
+            <option value="الرياضيات">الرياضيات</option>
+            <option value="الأحياء">الأحياء</option>
+            <option value="اللغة العربية">اللغة العربية</option>
+            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <input type="text" id="m-wrong" placeholder="إجابتك الغلط اللي اخترتها">
+          <input type="text" id="m-right" placeholder="الإجابة الصحيحة">
+          <textarea id="m-exp" rows="4" placeholder="التفسير / القانون / سبب الخطأ..."></textarea>
+          <button class="btn btn-primary" id="save-mistake-btn">💾 حفظ في بنك الأخطاء</button>
+        </div>
+      </div>
+
+      <div id="m-view-list" style="display: none;">
+        <div class="toolbar">
+          <select id="bank-subject-filter">
+            <option value="ALL">جميع المواد</option>
+            <option value="الفيزياء">الفيزياء</option>
+            <option value="الكيمياء">الكيمياء</option>
+            <option value="الرياضيات">الرياضيات</option>
+            <option value="الأحياء">الأحياء</option>
+            <option value="اللغة العربية">اللغة العربية</option>
+            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div id="bank-list"></div>
+      </div>
+
+      <div id="m-view-exam" style="display: none;">
+        <div id="exam-setup" class="exam-box">
+          <h2>🔥 اختبار مخصص من أخطائك السابقة</h2>
+          <p style="color: #94a3b8;">اختر المادة لبدء الامتحان:</p>
+          <select id="exam-subject-select" style="width: 250px; margin: 12px 0;">
+            <option value="ALL">جميع المواد</option>
+            <option value="الفيزياء">الفيزياء</option>
+            <option value="الكيمياء">الكيمياء</option>
+            <option value="الرياضيات">الرياضيات</option>
+            <option value="الأحياء">الأحياء</option>
+            <option value="اللغة العربية">اللغة العربية</option>
+            <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+          <br>
+          <button class="btn btn-primary" id="start-exam-btn">ابدأ الامتحان الآن</button>
+        </div>
+
+        <div id="exam-arena" class="exam-box" style="display: none;">
+          <div style="display: flex; justify-content: space-between; color: #94a3b8; font-size: 13px;">
+            <span id="exam-progress"></span>
+            <span id="exam-sub-badge" style="color: #2dd4bf; font-weight: bold;"></span>
+          </div>
+          <img id="exam-q-img" style="max-width: 100%; max-height: 400px; border-radius: 10px; margin: 16px 0;">
+          <div>
+            <button class="btn btn-amber" id="reveal-ans-btn">👁️ كشف الإجابة والتفسير</button>
+          </div>
+          <div id="reveal-box" style="display: none; text-align: right; margin-top: 16px; border-top: 1px solid #334155; padding-top: 16px;">
+            <div id="exam-wrong-text" class="ans-box ans-wrong"></div>
+            <div id="exam-right-text" class="ans-box ans-right"></div>
+            <div id="exam-exp-text" class="ans-box ans-exp"></div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 14px;">
+              <button class="btn btn-primary" id="btn-got-it">✅ حليته صح المرة دي</button>
+              <button class="btn btn-danger" id="btn-still-hard">🔄 لسه بيوقعني</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="exam-result" class="exam-box" style="display: none;">
+          <h2>🎉 انتهى امتحان الأخطاء!</h2>
+          <p id="exam-score-text" style="font-size: 20px; color: #2dd4bf; font-weight: bold;"></p>
+          <button class="btn btn-dark" id="restart-exam-btn">العودة</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="page-export" class="page">
+      <h1 class="page-title">📥 التصدير والنسخ الاحتياطي</h1>
+      <p class="page-desc">صدّر ملخصاتك للطباعة أو احفظ نسخة احتياطية كاملة من بياناتك وصورك.</p>
+
+      <div class="toolbar">
+        <select id="exp-subject-filter">
+          <option value="ALL">جميع المواد</option>
+          <option value="الفيزياء">الفيزياء</option>
+          <option value="الكيمياء">الكيمياء</option>
+          <option value="الرياضيات">الرياضيات</option>
+          <option value="الأحياء">الأحياء</option>
+          <option value="اللغة العربية">اللغة العربية</option>
+          <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
+          <option value="أخرى">أخرى</option>
+        </select>
+        <select id="exp-lecture-filter">
+          <option value="ALL">جميع المحاضرات</option>
+        </select>
+        <button class="btn btn-dark" id="exp-md-btn">⬇️ تحميل Markdown (.md)</button>
+        <button class="btn btn-primary" id="exp-pdf-btn">📄 حفظ وطباعة PDF</button>
+      </div>
+
+      <div class="stat-card" style="margin-top: 20px;">
+        <h3 style="font-size: 18px; color: #f8fafc; margin-top: 0;">🛡️ النسخ الاحتياطي للبيانات (Backup & Restore)</h3>
+        <p style="font-size: 13px; color: #94a3b8;">احفظ كل ملخصاتك وصور أسئلة الامتحانات في ملف واحد على جهازك لحمايتها من الضياع.</p>
+        <div style="display: flex; gap: 12px; margin-top: 12px;">
+          <button class="btn btn-amber" id="backup-export-btn">💾 تحميل نسخة احتياطية كاملة</button>
+          <button class="btn btn-dark" id="backup-import-btn">📂 استعادة نسخة احتياطية</button>
+          <input type="file" id="backup-file-input" accept=".json" style="display: none;">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

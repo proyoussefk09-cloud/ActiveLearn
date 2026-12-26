@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>ملخصات المحاضرات - جاهز للطباعة والحفظ كـ PDF</title>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; max-width: 800px; margin: 30px auto; padding: 20px; color: #0f172a; line-height: 1.7; background: #fff; }
+    .header { border-bottom: 2px solid #0d9488; padding-bottom: 12px; margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+    .header h1 { margin: 0; font-size: 22px; color: #0f172a; }
+    .header span { font-size: 13px; color: #64748b; }
+    .subject-block { margin-bottom: 28px; }
+    .subject-title { background: #f1f5f9; padding: 8px 14px; border-right: 5px solid #0d9488; font-size: 18px; font-weight: bold; margin-bottom: 14px; }
+    .lecture-block { margin-bottom: 18px; padding-right: 12px; }
+    .lecture-title { font-size: 16px; font-weight: bold; color: #0f766e; margin-bottom: 8px; }
+    ol { margin: 0; padding-right: 22px; }
+    li { margin-bottom: 8px; font-size: 15px; }
+    .no-print { text-align: center; margin-bottom: 20px; }
+    .print-btn { background: #0d9488; color: white; border: none; padding: 10px 24px; font-size: 15px; font-weight: bold; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none; } body { margin: 0; padding: 0; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button id="manual-print-btn" class="print-btn">🖨️ حفظ كـ PDF أو طباعة الآن</button>
+  </div>
+  <div class="header">
+    <h1>ملخصات المحاضرات — التركيز النشط</h1>
+    <span id="export-date"></span>
+  </div>
+  <div id="content"></div>
+
+  <script src="export.js"></script>
+</body>
+</html>
